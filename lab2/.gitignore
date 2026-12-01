@@ -1,1 +1,9 @@
 /algebra/
+/build/
+/build-*/
+/solution/
+/docs/*.aux
+/docs/*.log
+/docs/*.out
+/docs/*.tex
+/exam/

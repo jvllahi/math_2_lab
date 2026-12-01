@@ -1,0 +1,9 @@
+/build/
+/build-*/
+/solution/
+/algebra/
+/rotations/
+/docs/*.aux
+/docs/*.log
+/docs/*.out
+/docs/*.tex
