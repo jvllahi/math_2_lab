@@ -1,20 +1,14 @@
 # Maths II Lab Repository
 
-This repository contains the coursework and supporting material for the Maths II lab assignments.
+This repository contains the Maths II lab assignments and final project.
 
-## Project layout
+## Labs and final project
 
-Source code, tests, datasets, and handout:
-- `lab1/`: [Lab Assignment 1: Linear Algebra](lab1/)
-- `lab2/`: [Lab Assignment 2: Rotations](lab2/)
+- [Lab 1 · Linear Algebra](lab1/README.md) covers vectors, matrices, and linear systems.
+- [Lab 2 · Rotations](lab2/README.md) covers rotation matrices, Euler angles, and quaternions.
+- [Lab 3 · Affine Transformations](lab3/README.md) puts rotation, translation, and scaling together in 3D.
+- [Final Project · Orbiting Object](project/README.md) uses code from all three labs to animate a 3D cube and display it in a 2D window.
 
-## What this repository includes
-
-- One folder per assignment/lab.
-- Assignment-specific source code, tests, datasets, and documentation.
-- Shared repository-level files (for example, version control configuration).
-
-<!-- ## What will be added
-
-- New assignment folders as the course progresses.
-- Assignment-specific instructions inside each assignment folder. -->
+Each README explains what to implement and how to build, run, and test it.
+See the [final project handout](project/docs/Project.pdf) for the viewing pipeline,
+worked example, and submission requirements.
