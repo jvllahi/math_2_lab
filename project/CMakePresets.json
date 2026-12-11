@@ -1,0 +1,50 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": { "major": 3, "minor": 24, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Orbiting Cube (student viewer)",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": { "USE": "assignment", "PROJECT_BUILD_UI": true, "PROJECT_BUILD_TESTS": false }
+    },
+    {
+      "name": "solution",
+      "displayName": "Orbiting Cube (reference viewer)",
+      "binaryDir": "${sourceDir}/build-solution",
+      "cacheVariables": { "USE": "solution", "PROJECT_BUILD_UI": true, "PROJECT_BUILD_TESTS": false }
+    },
+    {
+      "name": "default-tests",
+      "displayName": "Orbiting Cube (student tests)",
+      "binaryDir": "${sourceDir}/build-tests",
+      "cacheVariables": { "USE": "assignment", "PROJECT_BUILD_UI": false, "PROJECT_BUILD_TESTS": true }
+    },
+    {
+      "name": "solution-tests",
+      "displayName": "Orbiting Cube (reference tests)",
+      "binaryDir": "${sourceDir}/build-solution-tests",
+      "cacheVariables": { "USE": "solution", "PROJECT_BUILD_UI": false, "PROJECT_BUILD_TESTS": true }
+    }
+  ],
+  "buildPresets": [
+    { "name": "default", "configurePreset": "default", "configuration": "Release", "targets": ["orbiting_cube"] },
+    { "name": "solution", "configurePreset": "solution", "configuration": "Release", "targets": ["orbiting_cube"] },
+    { "name": "default-tests", "configurePreset": "default-tests", "configuration": "Release", "targets": ["cube_tests"] },
+    { "name": "solution-tests", "configurePreset": "solution-tests", "configuration": "Release", "targets": ["cube_tests"] }
+  ],
+  "testPresets": [
+    {
+      "name": "default-tests",
+      "configurePreset": "default-tests",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "solution-tests",
+      "configurePreset": "solution-tests",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}
