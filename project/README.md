@@ -8,23 +8,33 @@ is to implement the motion and camera math using your code from Labs 1–3.
 
 ## What to do
 
-1. In [Motion.cpp](assignment/Motion.cpp), implement the circular path, spin,
-   and model transform.
+1. In [Motion.cpp](assignment/Motion.cpp), implement `OrbitMotion::centerAt`
+   for the circular path, `OrbitMotion::orientationAt` for the spin, and
+   `movingObject` for the model transform.
 2. In [Pipeline.cpp](assignment/Pipeline.cpp), implement the view transform,
    frustum, projection, and vertex processing through NDC.
 3. Build and run the viewer. Open **Orbit settings** to vary the radius,
    periods, and spin axis. Pause to inspect a vertex, then try changing the
    field of view or resizing the window. Run the tests below.
 
-Keep your implementation in `assignment/`. The
+Start with the circular orbit and fixed-axis spin so you can run the
+supplied tests. Then you can explore either part of the motion independently.
+`centerAt` can trace any path in world space, including a stationary center.
+`orientationAt` can describe any rotation over time, including a steady
+orientation or a rocking motion. To try your own combination, derive a
+class from `Motion` and implement both methods. `movingObject` assembles
+the same model transform from their results for every motion.
+
+Keep your implementation in `assignment/`. You can reuse the functions in
+[Helpers.hpp](helpers/Helpers.hpp) for cycle angles, near and far distance
+validation, and checking whether a `Vec4` is finite. The
 [project PDF](docs/Project.pdf) contains the theory, a worked example,
-and the submission instructions. Submit working code and a PDF report by
-**January 13, 2027**.
+and the submission instructions.
 
 ## Use your lab code
 
-Keep `project/` alongside `lab1/`, `lab2/`, and `lab3/`. By default, the build
-takes the following files from each lab’s `assignment/` folder:
+Before running CMake, copy the files listed below from your completed
+**Labs 1–3** into `project/lab/`.
 
 | Lab | Required files |
 | --- | --- |
@@ -32,10 +42,16 @@ takes the following files from each lab’s `assignment/` folder:
 | 2 | `Quat.cpp`, `Quat.hpp`, `Matrix3x3.cpp`, `Matrix3x3.hpp` |
 | 3 | `Matrix4x4.cpp`, `Matrix4x4.hpp` |
 
-Keep `lab3/helpers/` in place. If your completed files are elsewhere, pass
+Git ignores the lab files you copy into `project/lab/`. CMake compiles
+those files alongside the project code in `assignment/`. The project
+includes the required geometry and matrix support in `project/helpers/`.
+
+<!-- If your completed files are elsewhere, pass
 `-DPROJECT_LAB1_DIR=...`, `-DPROJECT_LAB2_DIR=...`, or
 `-DPROJECT_LAB3_DIR=...` when configuring. Use the same overrides for both
-the viewer and test presets.
+the viewer and test presets. If you configured the project before the
+`lab/` layout change, use `-U 'PROJECT_LAB?_DIR'` on the configure command
+to clear the cached paths and pick up the new default. -->
 
 ## Build and run
 

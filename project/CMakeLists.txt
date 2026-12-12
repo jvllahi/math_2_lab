@@ -14,65 +14,59 @@ set_property(CACHE USE PROPERTY STRINGS assignment solution)
 option(PROJECT_BUILD_UI "Build the SDL3/OpenGL viewer" ON)
 option(PROJECT_BUILD_TESTS "Build the headless tests" OFF)
 
-set(labs "${CMAKE_CURRENT_SOURCE_DIR}/..")
-set(PROJECT_LAB1_DIR "${labs}/lab1/assignment" CACHE PATH "Completed Lab 1 sources")
-set(PROJECT_LAB2_DIR "${labs}/lab2/assignment" CACHE PATH "Completed Lab 2 sources")
-set(PROJECT_LAB3_DIR "${labs}/lab3/assignment" CACHE PATH "Completed Lab 3 sources")
+set(local_lab "${CMAKE_CURRENT_SOURCE_DIR}/lab")
+set(PROJECT_LAB1_DIR "${local_lab}" CACHE PATH "Completed Lab 1 sources and headers")
+set(PROJECT_LAB2_DIR "${local_lab}" CACHE PATH "Completed Lab 2 sources and headers")
+set(PROJECT_LAB3_DIR "${local_lab}" CACHE PATH "Completed Lab 3 sources and headers")
 
-if(USE STREQUAL "assignment")
-    set(lab1_include "${PROJECT_LAB1_DIR}")
-    set(lab2_include "${PROJECT_LAB2_DIR}")
-    set(lab3_include "${PROJECT_LAB3_DIR}")
-    set(lab1_src "${lab1_include}")
-    set(lab2_src "${lab2_include}")
-    set(lab3_src "${lab3_include}")
-elseif(USE STREQUAL "solution")
-    set(lab1_include "${labs}/lab1/assignment")
-    set(lab2_include "${labs}/lab2/assignment")
-    set(lab3_include "${labs}/lab3/assignment")
-    set(lab1_src "${CMAKE_CURRENT_SOURCE_DIR}/solution/labs")
-    set(lab2_src "${lab1_src}")
-    set(lab3_src "${lab1_src}")
-else()
+if(NOT USE STREQUAL "assignment" AND NOT USE STREQUAL "solution")
     message(FATAL_ERROR "USE must be either assignment or solution.")
 endif()
 
-# Lab 3 supplies the compatible geometry, storage, and homogeneous products for all three labs.
-set(lab_helpers "${labs}/lab3/helpers")
+# The project bundles the shared geometry, storage, and homogeneous products.
+set(lab_helpers "${CMAKE_CURRENT_SOURCE_DIR}/helpers")
 set(lab_sources
-    "${lab1_src}/LinAlgebra.cpp"
-    "${lab2_src}/Matrix3x3.cpp"
-    "${lab2_src}/Quat.cpp"
-    "${lab3_src}/Matrix4x4.cpp"
+    "${PROJECT_LAB1_DIR}/LinAlgebra.cpp"
+    "${PROJECT_LAB2_DIR}/Matrix3x3.cpp"
+    "${PROJECT_LAB2_DIR}/Quat.cpp"
+    "${PROJECT_LAB3_DIR}/Matrix4x4.cpp"
     "${lab_helpers}/Geometry.cpp"
     "${lab_helpers}/Numerics.cpp"
     "${lab_helpers}/Homogeneous.cpp"
 )
 set(lab_headers
-    "${lab1_include}/LinAlgebra.hpp"
-    "${lab2_include}/Matrix3x3.hpp"
-    "${lab2_include}/Quat.hpp"
-    "${lab3_include}/Matrix4x4.hpp"
+    "${PROJECT_LAB1_DIR}/LinAlgebra.hpp"
+    "${PROJECT_LAB2_DIR}/Matrix3x3.hpp"
+    "${PROJECT_LAB2_DIR}/Quat.hpp"
+    "${PROJECT_LAB3_DIR}/Matrix4x4.hpp"
     "${lab_helpers}/Geometry.hpp"
     "${lab_helpers}/Numerics.hpp"
 )
 set(implementation
     "${CMAKE_CURRENT_SOURCE_DIR}/${USE}/Motion.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/${USE}/Pipeline.cpp")
-foreach(required IN LISTS lab_sources lab_headers implementation)
+foreach(required IN LISTS lab_sources lab_headers)
+    if(NOT EXISTS "${required}" OR IS_DIRECTORY "${required}")
+        message(FATAL_ERROR
+            "Missing required file: ${required}. Copy the completed Lab 1–3 files "
+            "to project/lab/. See project/README.md.")
+    endif()
+endforeach()
+foreach(required IN LISTS implementation)
     if(NOT EXISTS "${required}" OR IS_DIRECTORY "${required}")
         message(FATAL_ERROR "Missing required file: ${required}. See project/README.md.")
     endif()
 endforeach()
 
 add_library(project_labs STATIC ${lab_sources} ${lab_headers})
-target_include_directories(project_labs PUBLIC "${lab1_include}" "${lab2_include}"
-    "${lab3_include}" "${lab_helpers}")
+target_include_directories(project_labs PUBLIC "${PROJECT_LAB1_DIR}" "${PROJECT_LAB2_DIR}"
+    "${PROJECT_LAB3_DIR}" "${lab_helpers}")
 
 # Both implementations share the public contracts next to the student sources.
 add_library(cube_core STATIC ${implementation}
-    assignment/Motion.hpp assignment/Pipeline.hpp core/Scene.cpp core/Scene.hpp)
-target_include_directories(cube_core PUBLIC assignment core)
+    assignment/Motion.hpp assignment/Pipeline.hpp core/Scene.cpp core/Scene.hpp
+    helpers/Helpers.cpp helpers/Helpers.hpp)
+target_include_directories(cube_core PUBLIC assignment core helpers)
 target_link_libraries(cube_core PUBLIC project_labs)
 
 function(cube_warnings target)

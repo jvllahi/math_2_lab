@@ -7,3 +7,5 @@
 /docs/*.log
 /docs/*.out
 /docs/*.tex
+/lab/**
+!/lab/.gitkeep

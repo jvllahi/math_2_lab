@@ -12,17 +12,6 @@ WireMesh makeCube() {
     };
 }
 
-Motion makeOrbitMotion(OrbitSettings settings) {
-    return {
-        [radius = settings.radius, period = settings.orbitPeriod](double seconds) {
-            return orbitCenter(radius, period, seconds);
-        },
-        [axis = settings.spinAxis, period = settings.spinPeriod](double seconds) {
-            return axisSpin(axis, period, seconds);
-        }
-    };
-}
-
 std::vector<VertexStages> buildFrame(const WireMesh& mesh, const Motion& motion,
                                      const Camera& camera, double seconds, double aspect) {
     const Transforms transforms{

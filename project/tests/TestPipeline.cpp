@@ -55,14 +55,22 @@ TEST(Scene, SuppliedCubeHasTwelveUniqueEdgesOfLengthTwo) {
 }
 
 TEST(Motion, CenterFollowsTheCircle) {
-    expectVec3(orbitCenter(3, 8, 0), 3, 0, 0);
-    expectVec3(orbitCenter(3, 8, 2), 0, 0, 3);
-    expectVec3(orbitCenter(3, 8, 4), -3, 0, 0);
-    expectVec3(orbitCenter(3, 8, 8), 3, 0, 0);
+    OrbitSettings settings;
+    settings.radius = 3;
+    settings.orbitPeriod = 8;
+    const OrbitMotion motion{settings};
+    expectVec3(motion.centerAt(0), 3, 0, 0);
+    expectVec3(motion.centerAt(2), 0, 0, 3);
+    expectVec3(motion.centerAt(4), -3, 0, 0);
+    expectVec3(motion.centerAt(8), 3, 0, 0);
 }
 
 TEST(Motion, SpinUsesItsOwnPeriodAndAxis) {
-    const Quat rotation = axisSpin({0, 4, 0}, 8, 2);
+    OrbitSettings settings;
+    settings.spinPeriod = 8;
+    settings.spinAxis = {0, 4, 0};
+    const OrbitMotion motion{settings};
+    const Quat rotation = motion.orientationAt(2);
     expectVec3(rotation.ToMatrix3x3() * Vec3{1, 0, 0}, 0, 0, -1);
 }
 
@@ -72,13 +80,14 @@ TEST(Motion, SpinsAboutTheLocalCenterAndPreservesLengths) {
     settings.orbitPeriod = 8;
     settings.spinPeriod = 8;
     settings.spinAxis = {0, 4, 0};
-    const Matrix4x4 model = movingObject(makeOrbitMotion(settings), 2);
+    const OrbitMotion motion{settings};
+    const Matrix4x4 model = movingObject(motion, 2);
     expectVec4(model * Vec4{0, 0, 0, 1}, 0, 0, 3, 1);
     expectVec4(model * Vec4{1, 0, 0, 1}, 0, 0, 2, 1);
     expectVec4(model * Vec4{0, 1, 0, 0}, 0, 1, 0, 0);
 
     const auto mesh = makeCube();
-    const Matrix4x4 tilted = movingObject(makeOrbitMotion(), 1.23);
+    const Matrix4x4 tilted = movingObject(OrbitMotion{}, 1.23);
     for (const auto& [a, b] : mesh.edges) {
         const Vec3& first = mesh.vertices[a];
         const Vec3& second = mesh.vertices[b];
@@ -154,7 +163,7 @@ TEST(Pipeline, PreservesEveryStageInTheCorrectOrder) {
 
 TEST(Pipeline, DefaultSceneStaysVisibleOverAnOrbit) {
     const WireMesh mesh = makeCube();
-    const Motion motion = makeOrbitMotion();
+    const OrbitMotion motion;
     for (int step = 0; step < 32; ++step) {
         SCOPED_TRACE(step);
         const auto frame = buildFrame(mesh, motion, Camera{}, step * 0.25, 1.0);
@@ -171,14 +180,18 @@ TEST(Pipeline, DefaultSceneStaysVisibleOverAnOrbit) {
 
 TEST(Scene, UsesSuppliedGeometryAndMotion) {
     const WireMesh mesh{{{1, 0, 0}, {0, 0, 0}}, {{0, 1}}};
-    const Motion motion{
-        [](double seconds) { return Vec3{seconds, -1, 0}; },
-        [](double seconds) {
+    struct TestMotion : Motion {
+        Vec3 centerAt(double seconds) const override {
+            return {seconds, -1, 0};
+        }
+
+        Quat orientationAt(double seconds) const override {
             const double halfAngle = seconds * Pi / 8;
-            return Quat{std::cos(halfAngle), 0, 0, std::sin(halfAngle)};
+            return {std::cos(halfAngle), 0, 0, std::sin(halfAngle)};
         }
     };
 
+    const TestMotion motion;
     const auto frame = buildFrame(mesh, motion, Camera{}, 2, 1);
     ASSERT_EQ(frame.size(), 2u);
     expectVec4(frame[0].world, 2, 0, 0, 1);

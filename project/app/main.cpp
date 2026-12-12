@@ -109,8 +109,7 @@ void runViewer(SDL_Window* window, SDL_GLContext context) {
     const WireMesh mesh = makeCube();
     OrbitSettings orbitSettings;
     int spinAxisIndex = 0;
-    const auto makeMotion = makeOrbitMotion;
-    Motion motion = makeMotion(orbitSettings);
+    OrbitMotion motion{orbitSettings};
     Camera camera;
     float fovDegrees = static_cast<float>(camera.verticalFovRadians * 180 / Pi);
     int selectedVertex = 0;
@@ -165,7 +164,7 @@ void runViewer(SDL_Window* window, SDL_GLContext context) {
         ImGui::SliderFloat("Vertical FOV", &fovDegrees, 30, 75, "%.0f deg");
         camera.verticalFovRadians = fovDegrees * Pi / 180;
         if (editOrbitSettings(orbitSettings, spinAxisIndex)) {
-            motion = makeMotion(orbitSettings);
+            motion = OrbitMotion{orbitSettings};
         }
 
         std::vector<VertexStages> frame;

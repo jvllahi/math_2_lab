@@ -12,12 +12,12 @@ namespace cube_project {
 
 // Camera pose in world coordinates, plus lens and clipping settings.
 struct Camera {
-    Vec3 eye{4, 3.2, 9.5};
-    Vec3 target{};
-    Vec3 up{0, 1, 0};
-    double verticalFovRadians = Pi / 4;
-    double nearDistance = 0.5;
-    double farDistance = 30.0;
+    Vec3 eye{4, 3.2, 9.5};                   // Camera position in world coordinates
+    Vec3 target{};                           // Point the camera is looking at
+    Vec3 up{0, 1, 0};                        // Up direction for the camera
+    double verticalFovRadians = Pi / 4;      // Vertical field of view in radians
+    double nearDistance = 0.5;               // Distance to the near clipping plane
+    double farDistance = 30.0;               // Distance to the far clipping plane
 };
 
 // Bounds on the near plane and positive distances along the viewing direction.
@@ -28,15 +28,25 @@ struct Frustum {
 // Model takes local to world, view takes world to camera, and projection
 // takes camera to clip space. The matrices act on column vectors.
 struct Transforms {
-    Matrix4x4 model, view, projection;
+    Matrix4x4 model;        // Local to world transformation
+    Matrix4x4 view;         // World to camera transformation
+    Matrix4x4 projection;   // Camera to clip space transformation
 };
 
 // Coordinates saved for the viewer's inspector. OpenGL receives clip, while
 // ndc holds the student's perspective divide when the result is defined.
 struct VertexStages {
-    Vec4 local, world, view, clip;
-    std::optional<Vec3> ndc;
+    Vec4 local;                 // Local space coordinates
+    Vec4 world;                 // World space coordinates
+    Vec4 view;                  // Camera/view space coordinates
+    Vec4 clip;                  // Clip space coordinates
+    std::optional<Vec3> ndc;    // Normalized device coordinates after perspective divide
 };
+
+/////////////////////////////////////////////////////////////////////////////
+// Implement the function below to compute the model-view-projection matrices
+// from the camera parameters and the model's local-to-world transformation.
+/////////////////////////////////////////////////////////////////////////////
 
 // TODO 4: Build the world-to-camera matrix from eye, target and up.
 // The eye maps to the origin and the target to the camera's negative Z axis.

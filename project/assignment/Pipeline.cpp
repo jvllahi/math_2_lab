@@ -1,4 +1,5 @@
 #include "Pipeline.hpp"
+#include "Helpers.hpp"
 
 #include <stdexcept>
 
