@@ -47,9 +47,10 @@ set(implementation
     "${CMAKE_CURRENT_SOURCE_DIR}/${USE}/Pipeline.cpp")
 foreach(required IN LISTS lab_sources lab_headers)
     if(NOT EXISTS "${required}" OR IS_DIRECTORY "${required}")
-        message(FATAL_ERROR
-            "Missing required file: ${required}. Copy the completed Lab 1–3 files "
-            "to project/lab/. See project/README.md.")
+        message(WARNING
+            "Missing required file: ${required}. The project can be generated, "
+            "but cannot be built until the lab files are provided. See project/README.md.")
+        set_source_files_properties("${required}" PROPERTIES GENERATED TRUE)
     endif()
 endforeach()
 foreach(required IN LISTS implementation)
